@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENIAC風 配線プログラミングシステム</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="header">
+        <h1>ENIAC風 配線プログラミングシステム</h1>
+        <p>ユニットをドラッグして配置し、配線で接続して計算を行いましょう</p>
+        <div class="controls">
+            <button id="clearWires">配線をクリア</button>
+            <button id="resetUnits">ユニットをリセット</button>
+        </div>
+    </div>
+    
+    <div class="workspace">
+        <!-- ユニットパレット -->
+        <div class="unit-palette">
+            <h3>ユニット</h3>
+            <div class="unit-template" data-type="input">
+                <div class="unit input-unit">
+                    <div class="unit-header">数値入力</div>
+                    <input type="number" class="unit-input" value="0">
+                    <div class="port output-port" data-port="output"></div>
+                </div>
+            </div>
+            
+            <div class="unit-template" data-type="adder">
+                <div class="unit adder-unit">
+                    <div class="unit-header">加算器</div>
+                    <div class="port input-port" data-port="input1"></div>
+                    <div class="port input-port" data-port="input2"></div>
+                    <div class="operation">A + B</div>
+                    <div class="port output-port" data-port="output"></div>
+                </div>
+            </div>
+            
+            <div class="unit-template" data-type="multiplier">
+                <div class="unit multiplier-unit">
+                    <div class="unit-header">乗算器</div>
+                    <div class="port input-port" data-port="input1"></div>
+                    <div class="port input-port" data-port="input2"></div>
+                    <div class="operation">A × B</div>
+                    <div class="port output-port" data-port="output"></div>
+                </div>
+            </div>
+            
+            <div class="unit-template" data-type="display">
+                <div class="unit display-unit">
+                    <div class="unit-header">数値表示</div>
+                    <div class="port input-port" data-port="input"></div>
+                    <div class="display-value">0</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- メインワークスペース -->
+        <div class="main-workspace" id="workspace">
+            <svg class="wire-layer" id="wireLayer">
+                <!-- 配線がここに描画される -->
+            </svg>
+        </div>
+    </div>
+    
+    <!-- 配線中の一時的なライン -->
+    <svg class="temp-wire" id="tempWire" style="display: none;">
+        <line id="tempLine" x1="0" y1="0" x2="0" y2="0" stroke="#ff6b6b" stroke-width="3" stroke-dasharray="5,5"/>
+    </svg>
+    
+    <script src="script.js"></script>
+</body>
+</html>
