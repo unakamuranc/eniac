@@ -121,6 +121,17 @@ class EniacSimulator {
         // ドラッグ機能
         this.makeUnitDraggable(unit);
         
+        // ユニット右クリック削除機能
+        element.addEventListener('contextmenu', (e) => {
+            // ポートやinputフィールドでの右クリックは除外
+            if (!e.target.classList.contains('port') && 
+                !e.target.classList.contains('unit-input')) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.deleteUnit(unit);
+            }
+        });
+        
         // 入力フィールドの変更監視
         const input = element.querySelector('.unit-input');
         if (input) {
@@ -424,6 +435,44 @@ class EniacSimulator {
         }
     }
     
+    deleteUnit(unit) {
+        // 確認ダイアログ
+        if (!confirm(`${unit.element.querySelector('.unit-header').textContent}を削除しますか？`)) {
+            return;
+        }
+        
+        // このユニットに接続されているすべての配線を削除
+        this.deleteAllWiresFromUnit(unit);
+        
+        // DOM要素を削除
+        unit.element.remove();
+        
+        // units配列から削除
+        const unitIndex = this.units.findIndex(u => u.id === unit.id);
+        if (unitIndex !== -1) {
+            this.units.splice(unitIndex, 1);
+        }
+        
+        // 残りのユニットの計算を更新
+        this.updateCalculations();
+    }
+    
+    deleteAllWiresFromUnit(unit) {
+        // このユニットに関連するすべての配線を収集
+        const wiresToDelete = [];
+        
+        this.wires.forEach(wire => {
+            if (wire.startUnit.id === unit.id || wire.endUnit.id === unit.id) {
+                wiresToDelete.push(wire.id);
+            }
+        });
+        
+        // 配線を削除
+        wiresToDelete.forEach(wireId => {
+            this.removeWire(wireId);
+        });
+    }
+    
     updateWirePositions() {
         this.wires.forEach(wire => {
             this.updateWirePosition(wire);
@@ -608,25 +657,4 @@ class EniacSimulator {
 // アプリケーション初期化
 document.addEventListener('DOMContentLoaded', () => {
     const simulator = new EniacSimulator();
-    
-    // デモ用の初期セットアップ
-    setTimeout(() => {
-        const input1 = simulator.createUnitFromTemplate('input', { x: 50, y: 100 });
-        const input2 = simulator.createUnitFromTemplate('input', { x: 50, y: 200 });
-        const adder = simulator.createUnitFromTemplate('adder', { x: 250, y: 80 });
-        const subtractor = simulator.createUnitFromTemplate('subtractor', { x: 250, y: 160 });
-        const multiplier = simulator.createUnitFromTemplate('multiplier', { x: 250, y: 240 });
-        const divider = simulator.createUnitFromTemplate('divider', { x: 250, y: 320 });
-        const display1 = simulator.createUnitFromTemplate('display', { x: 450, y: 100 });
-        const display2 = simulator.createUnitFromTemplate('display', { x: 450, y: 180 });
-        const display3 = simulator.createUnitFromTemplate('display', { x: 450, y: 260 });
-        const display4 = simulator.createUnitFromTemplate('display', { x: 450, y: 340 });
-        
-        // 初期値を設定
-        setTimeout(() => {
-            input1.element.querySelector('.unit-input').value = 15;
-            input2.element.querySelector('.unit-input').value = 3;
-            simulator.updateCalculations();
-        }, 100);
-    }, 1000);
 });

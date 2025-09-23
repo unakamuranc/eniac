@@ -112,11 +112,33 @@ body {
 .unit:hover {
     box-shadow: 0 6px 12px rgba(231, 76, 60, 0.3);
     border-color: #e74c3c;
+    cursor: grab;
+}
+
+.unit:hover::after {
+    content: "右クリックで削除";
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0.8;
+    z-index: 1000;
 }
 
 .unit.active {
     border-color: #f39c12;
     box-shadow: 0 0 15px rgba(243, 156, 18, 0.5);
+}
+
+.unit.active:hover::after {
+    display: none;
 }
 
 .unit-header {
