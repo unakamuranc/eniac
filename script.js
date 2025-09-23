@@ -512,6 +512,12 @@ class EniacSimulator {
             case 'multiplier':
                 this.updateMultiplierUnit(unit);
                 break;
+            case 'subtractor':
+                this.updateSubtractorUnit(unit);
+                break;
+            case 'divider':
+                this.updateDividerUnit(unit);
+                break;
             case 'display':
                 this.updateDisplayUnit(unit);
                 break;
@@ -533,6 +539,23 @@ class EniacSimulator {
         const input1 = this.getInputValue(unit, 'input1');
         const input2 = this.getInputValue(unit, 'input2');
         unit.value = input1 * input2;
+    }
+    
+    updateSubtractorUnit(unit) {
+        const input1 = this.getInputValue(unit, 'input1');
+        const input2 = this.getInputValue(unit, 'input2');
+        unit.value = input1 - input2;
+    }
+    
+    updateDividerUnit(unit) {
+        const input1 = this.getInputValue(unit, 'input1');
+        const input2 = this.getInputValue(unit, 'input2');
+        // ゼロ除算対策
+        if (input2 === 0) {
+            unit.value = 0; // または NaN や Infinity の代わりに 0 を返す
+        } else {
+            unit.value = Math.round(input1 / input2); // 整数結果にする
+        }
     }
     
     updateDisplayUnit(unit) {
@@ -590,14 +613,18 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
         const input1 = simulator.createUnitFromTemplate('input', { x: 50, y: 100 });
         const input2 = simulator.createUnitFromTemplate('input', { x: 50, y: 200 });
-        const adder = simulator.createUnitFromTemplate('adder', { x: 250, y: 120 });
-        const multiplier = simulator.createUnitFromTemplate('multiplier', { x: 250, y: 220 });
-        const display1 = simulator.createUnitFromTemplate('display', { x: 450, y: 140 });
-        const display2 = simulator.createUnitFromTemplate('display', { x: 450, y: 240 });
+        const adder = simulator.createUnitFromTemplate('adder', { x: 250, y: 80 });
+        const subtractor = simulator.createUnitFromTemplate('subtractor', { x: 250, y: 160 });
+        const multiplier = simulator.createUnitFromTemplate('multiplier', { x: 250, y: 240 });
+        const divider = simulator.createUnitFromTemplate('divider', { x: 250, y: 320 });
+        const display1 = simulator.createUnitFromTemplate('display', { x: 450, y: 100 });
+        const display2 = simulator.createUnitFromTemplate('display', { x: 450, y: 180 });
+        const display3 = simulator.createUnitFromTemplate('display', { x: 450, y: 260 });
+        const display4 = simulator.createUnitFromTemplate('display', { x: 450, y: 340 });
         
         // 初期値を設定
         setTimeout(() => {
-            input1.element.querySelector('.unit-input').value = 5;
+            input1.element.querySelector('.unit-input').value = 15;
             input2.element.querySelector('.unit-input').value = 3;
             simulator.updateCalculations();
         }, 100);

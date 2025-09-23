@@ -153,6 +153,22 @@ body {
     color: #e67e22;
 }
 
+.subtractor-unit {
+    border-color: #e74c3c;
+}
+
+.subtractor-unit .unit-header {
+    color: #e74c3c;
+}
+
+.divider-unit {
+    border-color: #f39c12;
+}
+
+.divider-unit .unit-header {
+    color: #f39c12;
+}
+
 .display-unit {
     border-color: #9b59b6;
 }
@@ -257,6 +273,22 @@ body {
     top: 45px;
 }
 
+.subtractor-unit .input-port[data-port="input1"] {
+    top: 25px;
+}
+
+.subtractor-unit .input-port[data-port="input2"] {
+    top: 45px;
+}
+
+.divider-unit .input-port[data-port="input1"] {
+    top: 25px;
+}
+
+.divider-unit .input-port[data-port="input2"] {
+    top: 45px;
+}
+
 .display-unit .input-port {
     top: 50%;
     transform: translateY(-50%);
@@ -265,7 +297,9 @@ body {
 /* 出力ポートの位置調整 */
 .input-unit .output-port,
 .adder-unit .output-port,
-.multiplier-unit .output-port {
+.multiplier-unit .output-port,
+.subtractor-unit .output-port,
+.divider-unit .output-port {
     top: 50%;
     transform: translateY(-50%);
 }
