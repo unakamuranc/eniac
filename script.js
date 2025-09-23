@@ -3,6 +3,7 @@ class EniacSimulator {
         this.units = [];
         this.wires = [];
         this.isWiring = false;
+        this.isDeleteMode = false;
         this.wiringStart = null;
         this.unitIdCounter = 0;
         this.wireIdCounter = 0;
@@ -24,6 +25,11 @@ class EniacSimulator {
         
         document.getElementById('resetUnits').addEventListener('click', () => {
             this.resetAllUnits();
+        });
+        
+        // 配線削除モードボタン
+        document.getElementById('wireDeleteMode').addEventListener('click', () => {
+            this.toggleDeleteMode();
         });
         
         // ワークスペースのクリック（配線キャンセル）
@@ -130,6 +136,13 @@ class EniacSimulator {
                 e.stopPropagation();
                 this.handlePortClick(unit, port);
             });
+            
+            // 右クリックで配線削除
+            port.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                this.deleteWireFromPort(unit, port);
+            });
         });
     }
     
@@ -189,6 +202,12 @@ class EniacSimulator {
     }
     
     handlePortClick(unit, port) {
+        if (this.isDeleteMode) {
+            // 削除モードの場合、接続されている配線を削除
+            this.deleteWireFromPort(unit, port);
+            return;
+        }
+        
         if (!this.isWiring) {
             // 配線開始
             if (port.classList.contains('output-port')) {
@@ -274,10 +293,24 @@ class EniacSimulator {
         line.classList.add('wire');
         line.setAttribute('id', wireId);
         line.addEventListener('click', () => {
-            if (confirm('この配線を削除しますか？')) {
+            if (this.isDeleteMode) {
+                // 削除モードの場合は確認なしで削除
                 this.removeWire(wireId);
                 this.propagateUpdates(startUnit);
+            } else {
+                // 通常モードの場合は確認
+                if (confirm('この配線を削除しますか？')) {
+                    this.removeWire(wireId);
+                    this.propagateUpdates(startUnit);
+                }
             }
+        });
+        
+        // 右クリックで即座に削除
+        line.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            this.removeWire(wireId);
+            this.propagateUpdates(startUnit);
         });
         
         wire.element = line;
@@ -344,6 +377,51 @@ class EniacSimulator {
         this.units.forEach(unit => {
             unit.element.classList.remove('active');
         });
+    }
+    
+    toggleDeleteMode() {
+        this.isDeleteMode = !this.isDeleteMode;
+        const button = document.getElementById('wireDeleteMode');
+        const workspace = document.getElementById('workspace');
+        
+        if (this.isDeleteMode) {
+            button.classList.add('active');
+            button.textContent = '削除モード終了';
+            workspace.classList.add('delete-mode');
+            
+            // 配線モードを無効化
+            if (this.isWiring) {
+                this.cancelWiring();
+            }
+        } else {
+            button.classList.remove('active');
+            button.textContent = '配線削除モード';
+            workspace.classList.remove('delete-mode');
+        }
+    }
+    
+    deleteWireFromPort(unit, port) {
+        const portId = port.dataset.port;
+        
+        if (port.classList.contains('input-port')) {
+            // 入力ポートの場合
+            const connection = unit.inputs[portId];
+            if (connection) {
+                this.removeWire(connection.wireId);
+                this.propagateUpdates(connection.unit);
+            }
+        } else if (port.classList.contains('output-port')) {
+            // 出力ポートの場合、接続されているすべての配線を削除
+            const connections = unit.outputs[portId];
+            if (connections && connections.length > 0) {
+                // 配列をコピーしてから削除（削除中に配列が変更されるため）
+                const wiresData = [...connections];
+                wiresData.forEach(conn => {
+                    this.removeWire(conn.wireId);
+                });
+                this.propagateUpdates(unit);
+            }
+        }
     }
     
     updateWirePositions() {

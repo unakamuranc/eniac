@@ -48,6 +48,22 @@ body {
     background: #c0392b;
 }
 
+.toggle-button {
+    background: #3498db !important;
+}
+
+.toggle-button:hover {
+    background: #2980b9 !important;
+}
+
+.toggle-button.active {
+    background: #e67e22 !important;
+}
+
+.toggle-button.active:hover {
+    background: #d68910 !important;
+}
+
 .workspace {
     display: flex;
     height: calc(100vh - 140px);
@@ -307,6 +323,23 @@ body {
 @keyframes pulse {
     0% { stroke-width: 3; }
     100% { stroke-width: 4; }
+}
+
+/* 削除モード時の配線スタイル */
+.delete-mode .wire {
+    stroke: #e74c3c;
+    stroke-dasharray: 5,5;
+    animation: dash 1s linear infinite;
+}
+
+.delete-mode .wire:hover {
+    stroke: #c0392b;
+    stroke-width: 5;
+    cursor: crosshair;
+}
+
+@keyframes dash {
+    to { stroke-dashoffset: -10; }
 }
 
 /* ワークスペース内のユニット */
