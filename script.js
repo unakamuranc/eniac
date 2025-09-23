@@ -94,6 +94,14 @@ class EniacSimulator {
             position: { ...position }
         };
         
+        // 数値入力ユニットの場合、step属性を設定
+        if (type === 'input') {
+            const input = unitElement.querySelector('.unit-input');
+            if (input) {
+                input.setAttribute('step', '1');
+            }
+        }
+        
         this.units.push(unit);
         this.setupUnitInteractions(unit);
         this.updateUnitCalculation(unit);
@@ -111,7 +119,7 @@ class EniacSimulator {
         const input = element.querySelector('.unit-input');
         if (input) {
             input.addEventListener('input', () => {
-                this.updateCalculations();
+                this.propagateUpdates(unit);
             });
         }
         
@@ -246,7 +254,7 @@ class EniacSimulator {
         
         this.createWire(startUnit, startPort, endUnit, endPort);
         this.cancelWiring();
-        this.updateCalculations();
+        this.propagateUpdates(startUnit);
     }
     
     createWire(startUnit, startPort, endUnit, endPort) {
@@ -268,7 +276,7 @@ class EniacSimulator {
         line.addEventListener('click', () => {
             if (confirm('この配線を削除しますか？')) {
                 this.removeWire(wireId);
-                this.updateCalculations();
+                this.propagateUpdates(startUnit);
             }
         });
         
@@ -372,6 +380,49 @@ class EniacSimulator {
         this.updateWireVisualization();
     }
     
+    // 特定のユニットから開始して連鎖的に更新する
+    propagateUpdates(startUnit) {
+        const visited = new Set();
+        const queue = [startUnit];
+        
+        while (queue.length > 0) {
+            const unit = queue.shift();
+            
+            if (visited.has(unit.id)) {
+                continue;
+            }
+            
+            visited.add(unit.id);
+            
+            // このユニットの計算を更新
+            this.updateUnitCalculation(unit);
+            
+            // このユニットの出力に接続されているユニットをキューに追加
+            const connectedUnits = this.getConnectedOutputUnits(unit);
+            connectedUnits.forEach(connectedUnit => {
+                if (!visited.has(connectedUnit.id)) {
+                    queue.push(connectedUnit);
+                }
+            });
+        }
+        
+        // 配線の視覚的フィードバック
+        this.updateWireVisualization();
+    }
+    
+    // 指定されたユニットの出力に接続されているユニットを取得
+    getConnectedOutputUnits(unit) {
+        const connectedUnits = [];
+        
+        this.wires.forEach(wire => {
+            if (wire.startUnit.id === unit.id) {
+                connectedUnits.push(wire.endUnit);
+            }
+        });
+        
+        return connectedUnits;
+    }
+    
     updateUnitCalculation(unit) {
         switch (unit.type) {
             case 'input':
@@ -391,7 +442,7 @@ class EniacSimulator {
     
     updateInputUnit(unit) {
         const input = unit.element.querySelector('.unit-input');
-        unit.value = parseFloat(input.value) || 0;
+        unit.value = parseInt(input.value) || 0;
     }
     
     updateAdderUnit(unit) {
@@ -409,7 +460,7 @@ class EniacSimulator {
     updateDisplayUnit(unit) {
         const inputValue = this.getInputValue(unit, 'input');
         const display = unit.element.querySelector('.display-value');
-        display.textContent = inputValue.toFixed(2);
+        display.textContent = Math.round(inputValue);
         unit.value = inputValue;
     }
     
